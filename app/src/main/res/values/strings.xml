@@ -57,7 +57,7 @@
     <string name="theme_amber">Amber</string>
     <string name="visualization">Visualization</string>
     <string name="smooth_visualization">Smooth visualization</string>
-    <string name="startup_animation">Startup animation</string>
+    <string name="startup_animation">Show splash screen on launch</string>
     <string name="playback_section">Playback</string>
     <string name="play_on_open">Play the last station when the radio opens</string>
     <string name="intro_caption">Internet radio on the road</string>

@@ -56,7 +56,7 @@
     <string name="theme_amber">Кәріптас</string>
     <string name="visualization">Визуализация</string>
     <string name="smooth_visualization">Бірқалыпты визуализация</string>
-    <string name="startup_animation">Іске қосу анимациясы</string>
+    <string name="startup_animation">Іске қосқанда ашылу экранын көрсету</string>
     <string name="playback_section">Ойнату</string>
     <string name="play_on_open">Ашқанда соңғы станцияны қосу</string>
     <string name="intro_caption">Жолдағы интернет-радио</string>
