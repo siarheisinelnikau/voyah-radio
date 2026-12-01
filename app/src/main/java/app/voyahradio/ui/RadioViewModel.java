@@ -97,6 +97,11 @@ final class RadioViewModel {
         render.accept(state());
     }
 
+    void onPlaybackDisconnected() {
+        Station selected = state().selected;
+        onPlayback(new Playback(selected == null ? "" : selected.id, Playback.Status.READY));
+    }
+
     void chooseTab(RadioTab tab) {
         if (this.tab == tab) return;
         this.tab = tab;

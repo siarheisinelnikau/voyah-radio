@@ -11,7 +11,8 @@
         android:name=".RadioApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:icon="@drawable/radio_icon"
+        android:icon="@mipmap/radio_launcher"
+        android:roundIcon="@mipmap/radio_launcher"
         android:label="@string/app_name"
         android:theme="@style/RadioTheme"
         android:usesCleartextTraffic="true">

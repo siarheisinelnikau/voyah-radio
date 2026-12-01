@@ -1,24 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.35" android:scaleY="1.35"
-        android:translateY="4">
-        <path android:strokeColor="#EAF2FF" android:strokeWidth="6" android:strokeLineCap="round"
-            android:pathData="M40,43L73,26" />
-        <path android:pathData="M28,42H80L86,48V72L80,78H28L22,72V48Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:startX="28" android:startY="42"
-                    android:endX="80" android:endY="78"
-                    android:startColor="#F8FAFF"
-                    android:endColor="#ABC3E4" />
-            </aapt:attr>
-        </path>
-        <path android:fillColor="#263851"
-            android:pathData="M31,51H54V55H31ZM31,58H54V62H31ZM31,65H54V69H31ZM67,52H76L79,55V66L76,69H67L64,66V55Z" />
-        <path android:fillColor="#E5EFFF"
-            android:pathData="M70,56H74V61H70Z" />
-    </group>
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- A simplified version of the broadcast mast in RadioIntro, inside the adaptive icon safe zone. -->
+    <path
+        android:strokeColor="@color/radio_accent"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M34,31C25,40 25,53 34,62M74,31C83,40 83,53 74,62
+            M41,37C36,43 36,50 41,56M67,37C72,43 72,50 67,56" />
+    <path
+        android:strokeColor="@color/radio_text"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M41,78H67M44,78L54,51L64,78M48,68H60" />
+    <path
+        android:fillColor="@color/radio_text"
+        android:pathData="M54,40A6,6 0,1 0,54 52A6,6 0,1 0,54 40Z" />
 </vector>

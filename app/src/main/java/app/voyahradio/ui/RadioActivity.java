@@ -2,10 +2,8 @@ package app.voyahradio.ui;
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.ServiceConnection;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -15,7 +13,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.media.AudioManager;
 import android.os.Bundle;
-import android.os.IBinder;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -48,15 +45,15 @@ import app.voyahradio.domain.Playback;
 import app.voyahradio.domain.RadioTab;
 import app.voyahradio.domain.Station;
 import app.voyahradio.domain.Track;
+import app.voyahradio.playback.AudioMeter;
 import app.voyahradio.playback.PlaybackText;
-import app.voyahradio.playback.RadioService;
+import app.voyahradio.playback.RadioPlaybackConnection;
 
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Consumer;
 
 import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
@@ -71,9 +68,7 @@ public final class RadioActivity extends Activity {
     private final EnumMap<RadioTab, TextView> tabs = new EnumMap<>(RadioTab.class);
 
     private RadioViewModel model;
-    private final Consumer<Playback> playbackListener = state -> model.onPlayback(state);
-    private RadioService service;
-    private boolean bound;
+    private RadioPlaybackConnection playbackConnection;
     private boolean uiStarted;
     private boolean collapsibleStage;
     private String displayedTheme;
@@ -119,21 +114,6 @@ public final class RadioActivity extends Activity {
     private int pendingRow = -1;
     private boolean pendingSmooth;
 
-    private final ServiceConnection connection = new ServiceConnection() {
-        @Override public void onServiceConnected(ComponentName name, IBinder binder) {
-            service = ((RadioService.LocalBinder) binder).service();
-            service.setWindowFocused(hasWindowFocus());
-            service.refreshLanguage();
-            service.observe(playbackListener);
-        }
-
-        @Override public void onServiceDisconnected(ComponentName name) {
-            service = null;
-            Station selected = model.state().selected;
-            model.onPlayback(new Playback(selected == null ? "" : selected.id, Playback.Status.READY));
-        }
-    };
-
     @Override protected void attachBaseContext(Context base) {
         Context localized = RadioLocale.apply(base, new RadioPreferences(base));
         super.attachBaseContext(ScreenScale.apply(localized));
@@ -152,19 +132,16 @@ public final class RadioActivity extends Activity {
         model = new RadioViewModel(app.catalog(), app.preferences(), new RadioViewModel.Controls() {
             @Override public void play(String id, RadioTab tab) {
                 hideKeyboard();
-                try {
-                    startForegroundService(new Intent(RadioActivity.this, RadioService.class)
-                            .setAction(RadioService.PLAY).putExtra(RadioService.STATION_ID, id)
-                            .putExtra(RadioService.TAB, tab.name()));
-                } catch (IllegalStateException | SecurityException error) {
+                if (!playbackConnection.play(id, tab)) {
                     Toast.makeText(RadioActivity.this, R.string.stream_error, Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override public void pause() {
-                if (service != null) service.pause();
+                playbackConnection.pause();
             }
         }, tab, query, this::render);
+        playbackConnection = new RadioPlaybackConnection(this, model::onPlayback, model::onPlaybackDisconnected);
 
         buildLayout();
         search.setText(query);
@@ -186,7 +163,7 @@ public final class RadioActivity extends Activity {
         super.onStart();
         RadioIntro.onActivityStart(this, ((RadioApp) getApplication()).preferences().startupAnimation());
         uiStarted = true;
-        bound = bindService(new Intent(this, RadioService.class), connection, Context.BIND_AUTO_CREATE);
+        playbackConnection.bind(hasWindowFocus());
     }
 
     @Override protected void onResume() {
@@ -198,7 +175,7 @@ public final class RadioActivity extends Activity {
             return;
         }
         model.refresh();
-        if (service != null) service.refreshLanguage();
+        playbackConnection.refreshLanguage();
     }
 
     @Override protected void onStop() {
@@ -206,13 +183,7 @@ public final class RadioActivity extends Activity {
         visualizer.update(null, "off", false, false);
         bufferPanel.setVisibility(View.GONE);
         bufferPanel.removeCallbacks(bufferTick);
-        if (service != null) {
-            service.setWindowFocused(false);
-            service.removeObserver(playbackListener);
-        }
-        service = null;
-        if (bound) unbindService(connection);
-        bound = false;
+        playbackConnection.unbind();
         RadioIntro.onActivityStop(this);
         super.onStop();
     }
@@ -225,7 +196,7 @@ public final class RadioActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (service != null) service.setWindowFocused(hasFocus);
+        if (playbackConnection != null) playbackConnection.setWindowFocused(hasFocus);
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {
@@ -746,7 +717,8 @@ public final class RadioActivity extends Activity {
     private void renderStage(Playback playback) {
         RadioPreferences preferences = ((RadioApp) getApplication()).preferences();
         String mode = preferences.visualization();
-        boolean drawingSound = uiStarted && service != null && playback.status == Playback.Status.LIVE
+        AudioMeter meter = playbackConnection.meter();
+        boolean drawingSound = uiStarted && meter != null && playback.status == Playback.Status.LIVE
                 && !"off".equals(mode);
         boolean fetching = uiStarted && switch (playback.status) {
             case CONNECTING, BUFFERING, RECONNECTING -> true;
@@ -759,21 +731,19 @@ public final class RadioActivity extends Activity {
         boolean bufferWasVisible = bufferPanel.getVisibility() == View.VISIBLE;
         bufferPanel.setVisibility(fetching ? View.VISIBLE : View.GONE);
         if (fetching) {
-            bufferProgress.setMax(playback.status == Playback.Status.BUFFERING
-                    ? RadioService.REBUFFER_MS : RadioService.INITIAL_BUFFER_MS);
+            bufferProgress.setMax(playbackConnection.bufferTargetMs(playback.status));
             if (!bufferWasVisible) refreshBufferProgress();
         } else if (bufferWasVisible) {
             bufferPanel.removeCallbacks(bufferTick);
         }
         visualizer.setVisibility(drawingSound ? View.VISIBLE : View.GONE);
-        visualizer.update(service == null ? null : service.meter(), mode, drawingSound,
-                preferences.smoothVisualization());
+        visualizer.update(meter, mode, drawingSound, preferences.smoothVisualization());
     }
 
     private void refreshBufferProgress() {
         if (!uiStarted || bufferPanel.getVisibility() != View.VISIBLE) return;
-        int bufferedMs = service == null ? 0 : service.bufferedAudioMs();
-        long received = service == null ? 0 : service.receivedDuringBuffering();
+        int bufferedMs = playbackConnection.bufferedAudioMs();
+        long received = playbackConnection.receivedDuringBuffering();
         float bufferedSeconds = bufferedMs / 1000f;
         bufferProgress.setProgress(Math.min(bufferedMs, bufferProgress.getMax()));
         setText(bufferAmount, received == 0 ? getString(R.string.buffer_amount, bufferedSeconds)
