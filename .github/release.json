@@ -1,15 +1,15 @@
 {
-  "tag": "v0.3.10",
-  "title": "Voyah Radio 0.3.10",
-  "notes": "- Updated player and station catalogue layouts for wide and compact head-unit displays, with scrolling station tabs on narrow screens.\n- Separate Mazda EZ-6 build with its own app ID (`app.mazdaez6radio`) and in-app update asset.\n\nUse **MazdaEZ6Radio-v0.3.10.apk** on the Mazda EZ-6 and **VoyahRadio-v0.3.10.apk** on Voyah.",
-  "commit": "a3839841d2fb68c9b06a5a5d3e1575aca23e6499",
-  "version_code": 13,
+  "tag": "v0.3.11",
+  "title": "Voyah Radio 0.3.11",
+  "notes": "- The Android launcher and media card now show the broadcast mast from the startup animation. The launcher icon adapts to the device's icon shape and supports themed icons on Android 13 and later.\n- The player screen's Android service connection now has its own lifecycle, while the playback service continues to handle background audio and media controls.\n\nUse **MazdaEZ6Radio-v0.3.11.apk** on the Mazda EZ-6 and **VoyahRadio-v0.3.11.apk** on Voyah.",
+  "commit": "c73e4e86615d59e6fb282131e05669abc9e94c83",
+  "version_code": 14,
   "assets": [
     {
-      "name": "VoyahRadio-v0.3.10.apk"
+      "name": "VoyahRadio-v0.3.11.apk"
     },
     {
-      "name": "MazdaEZ6Radio-v0.3.10.apk"
+      "name": "MazdaEZ6Radio-v0.3.11.apk"
     }
   ]
 }
