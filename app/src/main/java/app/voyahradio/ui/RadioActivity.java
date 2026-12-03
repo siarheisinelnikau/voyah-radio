@@ -54,6 +54,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
@@ -68,6 +69,7 @@ public final class RadioActivity extends Activity {
     private final EnumMap<RadioTab, TextView> tabs = new EnumMap<>(RadioTab.class);
 
     private RadioViewModel model;
+    private CompletableFuture<RadioIntroScene.Artwork> introArtwork;
     private RadioPlaybackConnection playbackConnection;
     private boolean uiStarted;
     private boolean collapsibleStage;
@@ -126,6 +128,7 @@ public final class RadioActivity extends Activity {
         app.voyahradio.update.Updates.get(this).startup();
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         RadioApp app = (RadioApp) getApplication();
+        introArtwork = RadioIntro.prepare(this, app.preferences().startupAnimation());
         RadioTab tab = saved == null ? app.preferences().lastTab()
                 : RadioTab.parse(saved.getString("tab"), RadioTab.BELARUS);
         String query = saved == null ? "" : saved.getString("query", "");
@@ -161,7 +164,8 @@ public final class RadioActivity extends Activity {
 
     @Override protected void onStart() {
         super.onStart();
-        RadioIntro.onActivityStart(this, ((RadioApp) getApplication()).preferences().startupAnimation());
+        introArtwork = RadioIntro.onActivityStart(this, ((RadioApp) getApplication()).preferences().startupAnimation(),
+                introArtwork);
         uiStarted = true;
         playbackConnection.bind(hasWindowFocus());
     }
@@ -574,6 +578,7 @@ public final class RadioActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        if (RadioIntro.dismiss(this)) return;
         if (searchExpanded) {
             collapseSearch(true);
             return;
