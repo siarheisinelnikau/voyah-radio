@@ -10,12 +10,17 @@
 - Радио открывается на последней вкладке и сразу включает последнюю станцию, как автомагнитола. Это отключается в настройках.
 - Переключайте станции кнопками на руле и кнопками мультимедиа, слушайте в фоне и смотрите название трека, если станция передаёт его. С Open Voyah Controls радио появляется в медиакарточке главного экрана.
 - При открытии радио сигнал проходит над горной долиной и открывает плеер. Касание или кнопка «Назад» пропускают заставку. Её также можно отключить в настройках.
-- Настраивайте порядок и видимость станций. Выбирайте графитовую или янтарную тему, спектр или звуковую волну.
+- Настраивайте порядок и видимость станций. Выбирайте тёмную или светлую тему, графитовый или янтарный акцент, спектр или звуковую волну. По умолчанию включена тёмная тема.
 
 - Проверяйте обновления и устанавливайте подписанный APK в настройках. Автоматическую проверку при запуске можно отключить.
 
 ![Voyah Radio playing Radio 4YOU with the live spectrum](docs/screenshots/radio-playing.png)
-![Voyah Radio settings for language, appearance and favorites](docs/screenshots/settings.png)
+![Voyah Radio settings in Dark mode](docs/screenshots/settings.png)
+
+<p>
+  <img src="docs/screenshots/radio-light.png" width="48%" alt="Mazda EZ-6 Radio player in Light mode">
+  <img src="docs/screenshots/settings-light.png" width="48%" alt="Mazda EZ-6 Radio settings in Light mode">
+</p>
 
 <p>
   <img src="docs/screenshots/radio-amber.png" width="48%" alt="Amber theme with a live waveform">

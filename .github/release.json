@@ -1,15 +1,15 @@
 {
-  "tag": "v0.3.13",
-  "title": "Voyah Radio 0.3.13",
-  "notes": "- The new startup scene follows a broadcast mast over a mountain valley. The dial locks on the signal, and the expanding wave reveals the player.\n- Tap the scene or press Android Back to go straight to the player. The existing splash preference and Android’s reduced-motion setting still apply.\n- Fixed repeated screen recreation on scaled Mazda EZ-6 displays when the app language differs from Android’s language.\n\nUse **MazdaEZ6Radio-v0.3.13.apk** on the Mazda EZ-6 and **VoyahRadio-v0.3.13.apk** on Voyah.",
-  "commit": "23c23ceeb180190416991abeeb1c1684cb841e17",
-  "version_code": 16,
+  "tag": "v0.3.14",
+  "title": "Voyah Radio 0.3.14",
+  "notes": "- Choose Dark or Light in Appearance. The setting is remembered and applies to the player, Settings, and the broadcast splash. Dark is the default when no mode has been saved.\n- Graphite and Amber are now independent accent choices and keep their previously saved value when updating.\n\nUse **MazdaEZ6Radio-v0.3.14.apk** on the Mazda EZ-6 and **VoyahRadio-v0.3.14.apk** on Voyah.",
+  "commit": "59a3fa4c152366980066285f34dc57858d236efe",
+  "version_code": 17,
   "assets": [
     {
-      "name": "VoyahRadio-v0.3.13.apk"
+      "name": "VoyahRadio-v0.3.14.apk"
     },
     {
-      "name": "MazdaEZ6Radio-v0.3.13.apk"
+      "name": "MazdaEZ6Radio-v0.3.14.apk"
     }
   ]
 }
