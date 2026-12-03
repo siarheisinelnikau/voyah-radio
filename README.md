@@ -9,7 +9,7 @@
 - Слушайте станции Беларуси, России, Казахстана и других стран. Ищите по названию или частоте и сохраняйте любимые станции. Кнопка поиска в шапке раскрывается в строку поиска, а список всегда прокручивается к играющей станции.
 - Радио открывается на последней вкладке и сразу включает последнюю станцию, как автомагнитола. Это отключается в настройках.
 - Переключайте станции кнопками на руле и кнопками мультимедиа, слушайте в фоне и смотрите название трека, если станция передаёт его. С Open Voyah Controls радио появляется в медиакарточке главного экрана.
-- При каждом возвращении на экран играет короткая заставка в стиле Open Voyah Controls; касание сразу её завершает, а в настройках её можно выключить.
+- При открытии радио сигнал проходит над горной долиной и открывает плеер. Касание или кнопка «Назад» пропускают заставку. Её также можно отключить в настройках.
 - Настраивайте порядок и видимость станций. Выбирайте графитовую или янтарную тему, спектр или звуковую волну.
 
 - Проверяйте обновления и устанавливайте подписанный APK в настройках. Автоматическую проверку при запуске можно отключить.
@@ -22,7 +22,7 @@
   <img src="docs/screenshots/kazakhstan.png" width="48%" alt="Kazakhstan stations in the Kazakh interface">
   <img src="docs/screenshots/international.png" width="48%" alt="International stations and live track metadata">
   <img src="docs/screenshots/buffering.png" width="48%" alt="Buffering progress while connecting to a stream">
-  <img src="docs/screenshots/intro.png" width="48%" alt="Voyah Radio startup animation">
+  <img src="docs/screenshots/intro.png" width="48%" alt="The broadcast mast sends a signal across the valley during startup">
 </p>
 
 [GPLv3](LICENSE)
