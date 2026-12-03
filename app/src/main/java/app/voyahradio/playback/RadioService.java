@@ -173,7 +173,7 @@ public final class RadioService extends Service {
         session.setPlaybackToLocal(audioAttributes);
         session.setCallback(new MediaSession.Callback() {
             // A media widget that browsed the radio (RadioBrowserService) may start playback while the player is
-            // closed; media buttons still act only while the player is on screen or playing.
+            // closed; other media buttons act while the player is on screen or the radio is the active source.
             @Override public void onPlay() { resumePlayback(fromBrowserClient()); }
             @Override public void onPause() { pause(); }
             @Override public void onStop() {
@@ -195,7 +195,7 @@ public final class RadioService extends Service {
                     case KeyEvent.KEYCODE_MEDIA_NEXT -> () -> step(1, false);
                     case KeyEvent.KEYCODE_MEDIA_PREVIOUS -> () -> step(-1, false);
                     case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK ->
-                            () -> { if (foreground) onPause(); else resumePlayback(false); };
+                            () -> togglePlayback(false);
                     default -> null;
                 };
                 if (command == null) return super.onMediaButtonEvent(intent);
@@ -220,10 +220,7 @@ public final class RadioService extends Service {
         switch (key) {
             case OemMediaKeys.NEXT -> playNeighbour(1);
             case OemMediaKeys.PREVIOUS -> playNeighbour(-1);
-            case OemMediaKeys.PLAY_PAUSE -> {
-                if (foreground) pause();
-                else resume();
-            }
+            case OemMediaKeys.PLAY_PAUSE -> togglePlayback(true);
             case OemMediaKeys.PLAY -> resume();
             case OemMediaKeys.PAUSE -> pause();
             default -> { }
@@ -332,6 +329,11 @@ public final class RadioService extends Service {
 
     private void resumePlayback(boolean browserClient) {
         if (foreground || windowFocused || browserClient) resume();
+    }
+
+    private void togglePlayback(boolean trustedSource) {
+        if (foreground && !snapshot().failed()) pause();
+        else resumePlayback(trustedSource);
     }
 
     private void resume() {
@@ -540,7 +542,8 @@ public final class RadioService extends Service {
             if (allUrlsRejected) {
                 preferences.recordAvailability(station.id, Availability.UNAVAILABLE, System.currentTimeMillis());
             }
-            finishPlayback(streamProbe.validatedNetwork() == null ? NETWORK_ERROR : STREAM_ERROR);
+            // Keep the source selected so the steering wheel and notification can switch stations.
+            publish(streamProbe.validatedNetwork() == null ? NETWORK_ERROR : STREAM_ERROR);
             return;
         }
 
@@ -570,6 +573,7 @@ public final class RadioService extends Service {
             case AudioManager.AUDIOFOCUS_LOSS -> finishPlayback(PAUSED);
             case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                 waitingForFocus = true;
+                if (snapshot().failed()) return;
                 cancelRetry();
                 releasePlayer();
                 publish(PAUSED);
@@ -580,7 +584,7 @@ public final class RadioService extends Service {
             case AudioManager.AUDIOFOCUS_GAIN -> {
                 if (waitingForFocus) {
                     waitingForFocus = false;
-                    connect(CONNECTING);
+                    if (!snapshot().failed()) connect(CONNECTING);
                 } else if (player != null) {
                     player.setVolume(1f);
                 }
