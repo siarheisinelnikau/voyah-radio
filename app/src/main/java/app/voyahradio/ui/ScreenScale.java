@@ -22,6 +22,9 @@ final class ScreenScale {
         // Keep the layout breakpoints in the same units as the enlarged views and text.
         float applied = (float) density / current.densityDpi;
         Configuration override = new Configuration();
+        // A derived context must carry the locale and color mode its caller has already selected.
+        override.setLocales(current.getLocales());
+        override.uiMode = current.uiMode;
         override.densityDpi = density;
         override.fontScale = current.fontScale;
         override.screenWidthDp = Math.round(current.screenWidthDp / applied);
