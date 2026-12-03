@@ -74,6 +74,7 @@ public final class RadioActivity extends Activity {
     private boolean uiStarted;
     private boolean collapsibleStage;
     private String displayedTheme;
+    private String displayedColorMode;
     private int listColumns;
     private TextView stationTitle;
     private TextView stationLabel;
@@ -117,12 +118,15 @@ public final class RadioActivity extends Activity {
     private boolean pendingSmooth;
 
     @Override protected void attachBaseContext(Context base) {
-        Context localized = RadioLocale.apply(base, new RadioPreferences(base));
-        super.attachBaseContext(ScreenScale.apply(localized));
+        RadioPreferences preferences = new RadioPreferences(base);
+        Context localized = RadioLocale.apply(base, preferences);
+        super.attachBaseContext(ScreenScale.apply(RadioTheme.configure(localized, preferences.colorMode())));
     }
 
     @Override protected void onCreate(Bundle saved) {
-        displayedTheme = new RadioPreferences(this).theme();
+        RadioPreferences preferences = new RadioPreferences(this);
+        displayedTheme = preferences.theme();
+        displayedColorMode = preferences.colorMode();
         RadioTheme.apply(this, displayedTheme);
         super.onCreate(saved);
         app.voyahradio.update.Updates.get(this).startup();
@@ -174,7 +178,8 @@ public final class RadioActivity extends Activity {
         super.onResume();
         RadioPreferences preferences = ((RadioApp) getApplication()).preferences();
         String displayed = getResources().getConfiguration().getLocales().get(0).getLanguage();
-        if (!displayed.equals(preferences.language()) || !displayedTheme.equals(preferences.theme())) {
+        if (!displayed.equals(preferences.language()) || !displayedTheme.equals(preferences.theme())
+                || !displayedColorMode.equals(preferences.colorMode())) {
             recreate();
             return;
         }

@@ -12,12 +12,12 @@
         android:pathData="M34,31C25,40 25,53 34,62M74,31C83,40 83,53 74,62
             M41,37C36,43 36,50 41,56M67,37C72,43 72,50 67,56" />
     <path
-        android:strokeColor="@color/radio_text"
+        android:strokeColor="@color/radio_icon_ink"
         android:strokeWidth="4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M41,78H67M44,78L54,51L64,78M48,68H60" />
     <path
-        android:fillColor="@color/radio_text"
+        android:fillColor="@color/radio_icon_ink"
         android:pathData="M54,40A6,6 0,1 0,54 52A6,6 0,1 0,54 40Z" />
 </vector>

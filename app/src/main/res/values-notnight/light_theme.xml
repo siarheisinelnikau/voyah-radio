@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="RadioPlatformTheme" parent="android:style/Theme.Material.Light.NoActionBar" />
+    <bool name="radio_light_theme">true</bool>
+    <color name="radio_background">#E8EEF5</color>
+    <color name="radio_panel">#F8FAFD</color>
+    <color name="radio_surface">#F0F4FA</color>
+    <color name="radio_edge">#A9B7CA</color>
+    <color name="radio_selected">#DCEAFE</color>
+    <color name="radio_selected_edge">#87A6D0</color>
+    <color name="radio_text">#152238</color>
+    <color name="radio_muted">#4B5E76</color>
+    <color name="radio_accent">#245A96</color>
+    <color name="radio_on_accent">#F7FAFF</color>
+    <color name="radio_error">#8D2732</color>
+    <color name="radio_warm">#855321</color>
+    <color name="radio_amber_accent">#854D0E</color>
+    <color name="radio_amber_on_accent">#FFF8EA</color>
+    <color name="radio_amber_selected">#F9E8C9</color>
+    <color name="radio_amber_selected_edge">#BA8B54</color>
+    <color name="radio_amber_edge">#C1B5A7</color>
+    <color name="radio_intro_title">#142439</color>
+    <color name="radio_intro_caption">#364F67</color>
+    <color name="radio_intro_signal">#264A71</color>
+    <color name="radio_intro_warm">#8D4D16</color>
+    <color name="radio_intro_text_scrim">#EDF3FA</color>
+    <color name="radio_intro_terrain_scrim">#D8E5F2</color>
+</resources>

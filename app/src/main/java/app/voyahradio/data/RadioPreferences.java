@@ -66,6 +66,14 @@ public final class RadioPreferences {
         prefs.edit().putString("theme", theme).apply();
     }
 
+    public String colorMode() {
+        return "light".equals(prefs.getString("color_mode", "dark")) ? "light" : "dark";
+    }
+
+    public void setColorMode(String mode) {
+        prefs.edit().putString("color_mode", mode).apply();
+    }
+
     public String visualization() {
         return prefs.getString("visualization", "spectrum");
     }

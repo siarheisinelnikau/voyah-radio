@@ -12,4 +12,18 @@
     <color name="radio_on_accent">#182842</color>
     <color name="radio_error">#FFBAAA</color>
     <color name="radio_warm">#E1C992</color>
+    <color name="radio_amber_accent">#F5CF71</color>
+    <color name="radio_amber_on_accent">#362400</color>
+    <color name="radio_amber_selected">#4F3913</color>
+    <color name="radio_amber_selected_edge">#785E36</color>
+    <color name="radio_amber_edge">#3F3B38</color>
+    <color name="radio_intro_title">#F0F3F8</color>
+    <color name="radio_intro_caption">#CAD5E6</color>
+    <color name="radio_intro_signal">#B7D6F7</color>
+    <color name="radio_intro_warm">#FFCE97</color>
+    <color name="radio_intro_text_scrim">#07121F</color>
+    <color name="radio_intro_terrain_scrim">#09121C</color>
+    <color name="radio_icon_ink">#EDF2FA</color>
+    <color name="radio_icon_surface">#17202D</color>
+    <bool name="radio_light_theme">false</bool>
 </resources>

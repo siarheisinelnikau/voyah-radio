@@ -52,6 +52,9 @@
     <string name="track_notification">%1$s · %2$s</string>
     <string name="appearance">Сыртқы көрініс</string>
     <string name="theme">Тақырып</string>
+    <string name="mode_dark">Қараңғы</string>
+    <string name="mode_light">Жарық</string>
+    <string name="accent_color">Екпін түсі</string>
     <string name="theme_graphite">Графит</string>
     <string name="theme_amber">Кәріптас</string>
     <string name="visualization">Визуализация</string>

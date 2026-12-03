@@ -29,6 +29,7 @@ final class RadioSettingsViewModel {
         final RadioTab group;
         final String language;
         final String theme;
+        final String colorMode;
         final String visualization;
         final boolean smoothVisualization;
         final boolean startupAnimation;
@@ -41,12 +42,13 @@ final class RadioSettingsViewModel {
         final int unavailable;
         final int unknown;
 
-        State(RadioTab group, String language, String theme, String visualization,
+        State(RadioTab group, String language, String theme, String colorMode, String visualization,
               boolean smoothVisualization, boolean startupAnimation, boolean playOnOpen, CatalogOptions options,
               List<Station> stations, ScanStatus scan, int checked, int total, int unavailable, int unknown) {
             this.group = group;
             this.language = language;
             this.theme = theme;
+            this.colorMode = colorMode;
             this.visualization = visualization;
             this.smoothVisualization = smoothVisualization;
             this.startupAnimation = startupAnimation;
@@ -86,7 +88,7 @@ final class RadioSettingsViewModel {
     State state() {
         CatalogOptions options = preferences.catalogOptions();
         List<Station> stations = options.stationsForTab(catalog.all(), group, preferences.favorites());
-        return new State(group, preferences.language(), preferences.theme(), preferences.visualization(),
+        return new State(group, preferences.language(), preferences.theme(), preferences.colorMode(), preferences.visualization(),
                 preferences.smoothVisualization(), preferences.startupAnimation(), preferences.playOnOpen(), options,
                 stations, scan, checked, catalog.all().size(), unavailable, unknown);
     }
@@ -106,6 +108,12 @@ final class RadioSettingsViewModel {
     boolean setTheme(String theme) {
         if (preferences.theme().equals(theme)) return false;
         preferences.setTheme(theme);
+        return true;
+    }
+
+    boolean setColorMode(String mode) {
+        if (preferences.colorMode().equals(mode)) return false;
+        preferences.setColorMode(mode);
         return true;
     }
 

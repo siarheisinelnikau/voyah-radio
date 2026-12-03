@@ -6,6 +6,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -36,16 +37,13 @@ final class RadioIntroScene {
         }
     }
 
-    private static final int PAPER = 0xfff0f3f8;
-    private static final int SOFT_TEXT = 0xffcad5e6;
-    private static final int SIGNAL = 0xffb7d6f7;
-    private static final int AMBER = 0xffffce97;
     private static final int DIAL_STEPS = 33;
     private static final float BEACON_Y = .061f;
     private static final float BEACON_X = .493f;
     private static final int[] METER = {2, 4, 3, 5, 9, 14, 8, 5, 8, 13, 20, 12, 7, 11, 6, 3, 5};
 
     private final Paint image = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint valleyPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -57,6 +55,13 @@ final class RadioIntroScene {
     private final String appName;
     private final String caption;
     private final float fontScale;
+    private final boolean light;
+    private final int titleColor;
+    private final int captionColor;
+    private final int signalColor;
+    private final int warmColor;
+    private final int textScrim;
+    private final int terrainScrim;
     private Artwork artwork;
     private Shader letteringShade;
     private Shader terrainShade;
@@ -80,6 +85,22 @@ final class RadioIntroScene {
         appName = context.getString(R.string.app_name);
         caption = context.getString(R.string.intro_caption);
         fontScale = clamp(context.getResources().getConfiguration().fontScale - 1f) * .25f + 1f;
+        light = context.getResources().getBoolean(R.bool.radio_light_theme);
+        titleColor = context.getColor(R.color.radio_intro_title);
+        captionColor = context.getColor(R.color.radio_intro_caption);
+        signalColor = context.getColor(R.color.radio_intro_signal);
+        warmColor = context.getColor(R.color.radio_intro_warm);
+        textScrim = context.getColor(R.color.radio_intro_text_scrim);
+        terrainScrim = context.getColor(R.color.radio_intro_terrain_scrim);
+        if (light) {
+            // Lift the valley out of the night grade while keeping the amber horizon and the mast's silhouette.
+            valleyPaint.setColorFilter(new ColorMatrixColorFilter(new float[] {
+                    .69f, 0f, 0f, 0f, 71f,
+                    0f, .72f, 0f, 0f, 78f,
+                    0f, 0f, .77f, 0f, 83f,
+                    0f, 0f, 0f, 1f, 0f
+            }));
+        }
         titlePaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         captionPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         stroke.setStyle(Paint.Style.STROKE);
@@ -113,12 +134,14 @@ final class RadioIntroScene {
         dialY = captionBaseline + 34f * unit;
         dialWidth = Math.min(textWidth * .83f, 270f * unit);
         letteringShade = tall
-                ? new LinearGradient(0, 0, 0, height * .64f, new int[] {0xcb091423, 0xa8091423, 0x00091423},
+                ? new LinearGradient(0, 0, 0, height * .64f,
+                        new int[] {alpha(textScrim, light ? .97f : .80f), alpha(textScrim, .66f), alpha(textScrim, 0f)},
                         new float[] {0f, .45f, 1f}, Shader.TileMode.CLAMP)
-                : new LinearGradient(0, 0, width * .65f, 0, new int[] {0xde07121f, 0xac07121f, 0x0007121f},
+                : new LinearGradient(0, 0, width * .65f, 0,
+                        new int[] {alpha(textScrim, light ? .98f : .87f), alpha(textScrim, .68f), alpha(textScrim, 0f)},
                         new float[] {0f, .49f, 1f}, Shader.TileMode.CLAMP);
         terrainShade = new LinearGradient(0, height * .72f, 0, height,
-                0x0009121c, 0xed09121c, Shader.TileMode.CLAMP);
+                alpha(terrainScrim, 0f), alpha(terrainScrim, light ? .84f : .93f), Shader.TileMode.CLAMP);
     }
 
     void draw(Canvas canvas, float time) {
@@ -152,7 +175,7 @@ final class RadioIntroScene {
 
         if (revealRadius > 0f) {
             stroke.setStrokeWidth(2.2f * unit);
-            stroke.setColor(alpha(SIGNAL, .58f * (1f - handoff)));
+            stroke.setColor(alpha(signalColor, .58f * (1f - handoff)));
             canvas.drawCircle(beaconX, beaconY, revealRadius, stroke);
         }
     }
@@ -166,7 +189,7 @@ final class RadioIntroScene {
         float x = (width - wide) * (tall ? .61f : .48f - .09f * approach);
         float y = (height - high) * .50f;
         valleyBounds.set(x, y, x + wide, y + high);
-        canvas.drawBitmap(valley, null, valleyBounds, image);
+        canvas.drawBitmap(valley, null, valleyBounds, valleyPaint);
         shade(canvas, letteringShade);
     }
 
@@ -199,10 +222,10 @@ final class RadioIntroScene {
             float opacity = Math.min(1f, phase * 12f) * (1f - phase) * (1f - handoff);
             float sweep = 96f + 34f * phase;
             stroke.setStrokeWidth(8f * unit * (1f - phase) + unit);
-            stroke.setColor(alpha(SIGNAL, opacity * .24f));
+            stroke.setColor(alpha(signalColor, opacity * .24f));
             arcs(canvas, sweep);
             stroke.setStrokeWidth(2f * unit);
-            stroke.setColor(alpha(wave == 0 ? AMBER : SIGNAL, opacity * .9f));
+            stroke.setColor(alpha(wave == 0 ? warmColor : signalColor, opacity * .9f));
             arcs(canvas, sweep);
         }
     }
@@ -214,8 +237,8 @@ final class RadioIntroScene {
 
     private void drawTuner(Canvas canvas, float time, float handoff) {
         float opacity = 1f - handoff;
-        titlePaint.setColor(alpha(PAPER, opacity));
-        captionPaint.setColor(alpha(SOFT_TEXT, .92f * opacity));
+        titlePaint.setColor(alpha(titleColor, opacity));
+        captionPaint.setColor(alpha(captionColor, .92f * opacity));
         canvas.drawText(shownTitle, textLeft, titleBaseline, titlePaint);
         canvas.drawText(shownCaption, textLeft, captionBaseline, captionPaint);
         float tracking = ease(time, 155f, IntroPacing.SIGNAL_MS);
@@ -223,20 +246,20 @@ final class RadioIntroScene {
         float meter = ease(time, IntroPacing.SIGNAL_MS, IntroPacing.SIGNAL_MS + 210f);
         float x = textLeft + dialWidth * needle;
         stroke.setStrokeWidth(unit);
-        stroke.setColor(alpha(SOFT_TEXT, opacity * .34f));
+        stroke.setColor(alpha(captionColor, opacity * .34f));
         canvas.drawLine(textLeft, dialY, textLeft + dialWidth, dialY, stroke);
         for (int step = 0; step < DIAL_STEPS; step++) {
             float position = step / (DIAL_STEPS - 1f);
             float tickX = textLeft + dialWidth * position;
             float lit = Math.max(0f, 1f - 9f * Math.abs(position - needle));
-            stroke.setColor(alpha(SIGNAL, opacity * (.30f + .60f * lit)));
+            stroke.setColor(alpha(signalColor, opacity * (.30f + .60f * lit)));
             canvas.drawLine(tickX, dialY, tickX, dialY + unit * (step % 4 == 0 ? 8f : 4f), stroke);
         }
         stroke.setStrokeWidth(2.5f * unit);
-        stroke.setColor(alpha(AMBER, opacity * (.77f + .22f * meter)));
+        stroke.setColor(alpha(warmColor, opacity * (.77f + .22f * meter)));
         canvas.drawLine(x, dialY - 12f * unit, x, dialY + 9f * unit, stroke);
         if (meter <= 0f) return;
-        stroke.setColor(alpha(SIGNAL, opacity * meter * .64f));
+        stroke.setColor(alpha(signalColor, opacity * meter * .64f));
         float center = dialY + 25f * unit;
         for (int band = 0; band < METER.length; band++) {
             float barX = textLeft + dialWidth * band / (METER.length - 1f);

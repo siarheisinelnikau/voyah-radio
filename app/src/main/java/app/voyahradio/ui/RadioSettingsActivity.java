@@ -42,6 +42,7 @@ public final class RadioSettingsActivity extends Activity {
     private final Map<RadioTab, TextView> groupButtons = new EnumMap<>(RadioTab.class);
     private final Map<String, TextView> languages = new LinkedHashMap<>();
     private final Map<String, TextView> themes = new LinkedHashMap<>();
+    private final Map<String, TextView> colorModes = new LinkedHashMap<>();
     private final Map<String, TextView> visualizations = new LinkedHashMap<>();
     private final Map<String, StationControl> rows = new LinkedHashMap<>();
 
@@ -61,8 +62,9 @@ public final class RadioSettingsActivity extends Activity {
     private boolean animate;
 
     @Override protected void attachBaseContext(Context base) {
-        Context localized = RadioLocale.apply(base, new RadioPreferences(base));
-        super.attachBaseContext(ScreenScale.apply(localized));
+        RadioPreferences preferences = new RadioPreferences(base);
+        Context localized = RadioLocale.apply(base, preferences);
+        super.attachBaseContext(ScreenScale.apply(RadioTheme.configure(localized, preferences.colorMode())));
     }
 
     @Override protected void onCreate(Bundle saved) {
@@ -154,8 +156,11 @@ public final class RadioSettingsActivity extends Activity {
             if (model.setLanguage(value)) recreate();
         });
         LinearLayout themeRow = labeledOptions(appearance, R.string.theme, wide);
-        option(themeRow, themes, "graphite", R.string.theme_graphite, this::chooseTheme);
-        option(themeRow, themes, "amber", R.string.theme_amber, this::chooseTheme);
+        option(themeRow, colorModes, "dark", R.string.mode_dark, this::chooseColorMode);
+        option(themeRow, colorModes, "light", R.string.mode_light, this::chooseColorMode);
+        LinearLayout accentRow = labeledOptions(appearance, R.string.accent_color, wide);
+        option(accentRow, themes, "graphite", R.string.theme_graphite, this::chooseTheme);
+        option(accentRow, themes, "amber", R.string.theme_amber, this::chooseTheme);
         LinearLayout visualRow = labeledOptions(appearance, R.string.visualization, wide);
         option(visualRow, visualizations, "spectrum", R.string.spectrum, model::setVisualization);
         option(visualRow, visualizations, "wave", R.string.wave, model::setVisualization);
@@ -271,6 +276,10 @@ public final class RadioSettingsActivity extends Activity {
         if (model.setTheme(style)) recreate();
     }
 
+    private void chooseColorMode(String mode) {
+        if (model.setColorMode(mode)) recreate();
+    }
+
     private void render(RadioSettingsViewModel.State state) {
         updating = true;
         try {
@@ -279,6 +288,7 @@ public final class RadioSettingsActivity extends Activity {
             }
             chooseOptions(languages, state.language);
             chooseOptions(themes, state.theme);
+            chooseOptions(colorModes, state.colorMode);
             chooseOptions(visualizations, state.visualization);
             smoothVisualization.setChecked(state.smoothVisualization);
             startupAnimation.setChecked(state.startupAnimation);

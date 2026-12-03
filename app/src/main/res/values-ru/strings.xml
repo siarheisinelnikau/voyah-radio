@@ -52,8 +52,11 @@
     <string name="track_notification">%1$s · %2$s</string>
     <string name="appearance">Внешний вид</string>
     <string name="theme">Тема</string>
+    <string name="mode_dark">Тёмная</string>
+    <string name="mode_light">Светлая</string>
+    <string name="accent_color">Акцент</string>
     <string name="theme_graphite">Графит</string>
-    <string name="theme_amber">Янтарная</string>
+    <string name="theme_amber">Янтарь</string>
     <string name="visualization">Визуализация</string>
     <string name="smooth_visualization">Плавная визуализация</string>
     <string name="startup_animation">Показывать заставку при запуске</string>
