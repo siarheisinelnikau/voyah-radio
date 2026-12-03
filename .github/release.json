@@ -1,15 +1,15 @@
 {
-  "tag": "v0.3.14",
-  "title": "Voyah Radio 0.3.14",
-  "notes": "- Choose Dark or Light in Appearance. The setting is remembered and applies to the player, Settings, and the broadcast splash. Dark is the default when no mode has been saved.\n- Graphite and Amber are now independent accent choices and keep their previously saved value when updating.\n\nUse **MazdaEZ6Radio-v0.3.14.apk** on the Mazda EZ-6 and **VoyahRadio-v0.3.14.apk** on Voyah.",
-  "commit": "59a3fa4c152366980066285f34dc57858d236efe",
-  "version_code": 17,
+  "tag": "v0.3.15",
+  "title": "Voyah Radio 0.3.15",
+  "notes": "- The original compact radio mast and tuning-scale animation returns at startup. It follows Dark and Light appearance, the existing splash switch, and the Android reduced-motion setting.\n\nUse **MazdaEZ6Radio-v0.3.15.apk** on the Mazda EZ-6 and **VoyahRadio-v0.3.15.apk** on Voyah.",
+  "commit": "bf56fc1bd82a3ac3e5707826cef69fec54aa785c",
+  "version_code": 18,
   "assets": [
     {
-      "name": "VoyahRadio-v0.3.14.apk"
+      "name": "VoyahRadio-v0.3.15.apk"
     },
     {
-      "name": "MazdaEZ6Radio-v0.3.14.apk"
+      "name": "MazdaEZ6Radio-v0.3.15.apk"
     }
   ]
 }
